@@ -1,0 +1,22 @@
+{
+  "name": "IronLog – Trainingstagebuch",
+  "short_name": "IronLog",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d100e",
+  "theme_color": "#101311",
+  "description": "Dein privates Trainingstagebuch.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

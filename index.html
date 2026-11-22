@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101311">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IronLog">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>IronLog – Trainingstagebuch</title>
+<style>
+:root{color-scheme:dark;--bg:#0d100e;--panel:#171c19;--panel2:#202722;--line:#2b342e;--text:#f2f6f2;--muted:#9aa79d;--accent:#b6f36b;--accent2:#d8ffa8;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+button,input,select{font:inherit}button{cursor:pointer}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1px}.brand span{color:var(--accent)}
+.pill{font-size:11px;color:var(--accent);border:1px solid #435536;border-radius:20px;padding:6px 9px}
+main{max-width:760px;margin:auto;padding:0 16px}
+h1{font-size:28px;letter-spacing:-.8px;margin:12px 0 5px}h2{font-size:19px;margin:22px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#25321e,#151d17 65%);border-color:#3c5130;padding:20px}
+.hero .big{font-size:32px;font-weight:850;margin:8px 0;color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--panel2);border-radius:14px;padding:13px}.stat b{font-size:22px;display:block;margin-top:5px}
+.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#172012;font-weight:800}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn.danger{background:#442323;color:#ffd1d1}
+.btn.full{width:100%;margin-top:10px}
+input,select{background:#0e1310;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;width:100%;min-width:0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111612ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);padding:7px 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px}
+nav button strong{font-size:19px;font-weight:500}nav button.active{color:var(--accent)}
+.view{display:none}.view.active{display:block}
+.exercise{border-top:1px solid var(--line);padding:14px 0}.setrow{display:grid;grid-template-columns:30px 1fr 1fr 38px;gap:7px;align-items:center;margin:7px 0}
+.setrow input{padding:9px 6px;text-align:center}.setnum{color:var(--muted);text-align:center}
+.tag{display:inline-block;background:#273323;color:var(--accent2);padding:5px 8px;border-radius:8px;font-size:11px;margin:3px}
+.listitem{padding:13px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+canvas{width:100%;height:190px;display:block}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(min-width:600px){main{padding:0 24px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">IRON<span>LOG</span></div><div class="pill">PRIVATE TRAINING LOG</div></header>
+<main>
+<section id="dashboard" class="view active">
+<h1>Dein Training.</h1><p class="sub">Jede Wiederholung zählt.</p>
+<div class="card hero"><div class="muted small">BEREIT FÜR DIE NÄCHSTE EINHEIT?</div><div class="big" id="dashCount">0 Trainings</div><div class="muted">Dein Fortschritt. Auf deinem Gerät.</div><button class="btn full" onclick="show('train')">＋ Training starten</button></div>
+<div class="grid">
+<div class="stat"><span class="muted small">Trainings gesamt</span><b id="statWorkouts">0</b></div>
+<div class="stat"><span class="muted small">Sätze gesamt</span><b id="statSets">0</b></div>
+<div class="stat"><span class="muted small">Letztes Training</span><b id="statLast">–</b></div>
+<div class="stat"><span class="muted small">Bestleistungen</span><b id="statPR">0</b></div>
+</div>
+<h2>Deine Trainingspläne</h2><div id="dashPlans"></div>
+</section>
+<section id="train" class="view">
+<h1>Training</h1><p class="sub">Erfasse jeden Satz direkt im Studio.</p>
+<div class="card">
+<label>Trainingsplan auswählen</label><select id="planSelect"></select>
+<div class="row"><button class="btn full" onclick="startWorkout()">Training beginnen</button></div>
+</div>
+<div id="activeWorkout"></div>
+</section>
+<section id="plans" class="view">
+<h1>Trainingspläne</h1><p class="sub">Stelle dir deine Trainingstage zusammen.</p>
+<div class="card">
+<h3>Neuen Plan erstellen</h3>
+<label>Name des Plans</label><input id="newPlanName" placeholder="z. B. Push A">
+<label>Übungen (durch Komma trennen)</label><input id="newPlanExercises" placeholder="Bankdrücken, Schulterdrücken, Trizepsdrücken">
+<button class="btn full" onclick="addPlan()">Plan speichern</button>
+</div><div id="planList"></div>
+</section>
+<section id="history" class="view">
+<h1>Historie</h1><p class="sub">Deine bisherigen Trainingseinheiten.</p><div id="historyList"></div>
+</section>
+<section id="stats" class="view">
+<h1>Fortschritt</h1><p class="sub">Verfolge deine Entwicklung über die Zeit.</p>
+<div class="card"><h3>Trainingsvolumen</h3><p class="muted small">Gewicht × Wiederholungen pro Training</p><canvas id="chart" width="640" height="250"></canvas></div>
+<div class="card"><h3>Persönliche Bestleistungen</h3><div id="prList"></div></div>
+<div class="card"><h3>Daten sichern</h3><p class="muted small">Exportiere alle Pläne und Trainings als JSON-Datei.</p><button class="btn secondary full" onclick="exportData()">Backup exportieren</button><label>Backup wiederherstellen</label><input type="file" id="importFile" accept="application/json" onchange="importData(event)"></div>
+</section>
+</main>
+<nav>
+<button class="active" data-view="dashboard" onclick="show('dashboard')"><strong>⌂</strong>Übersicht</button>
+<button data-view="train" onclick="show('train')"><strong>＋</strong>Training</button>
+<button data-view="plans" onclick="show('plans')"><strong>▤</strong>Pläne</button>
+<button data-view="history" onclick="show('history')"><strong>◷</strong>Historie</button>
+<button data-view="stats" onclick="show('stats')"><strong>⌁</strong>Statistik</button>
+</nav>
+<script>
+const KEY='ironlog-v1';
+const defaults={plans:[
+{id:1,name:'Push',exercises:['Bankdrücken','Schulterdrücken','Schrägbankdrücken','Seitheben','Trizepsdrücken']},
+{id:2,name:'Pull',exercises:['Klimmzüge','Rudern','Latzug','Face Pulls','Bizepscurls']},
+{id:3,name:'Beine',exercises:['Kniebeugen','Beinpresse','Beinbeuger','Beinstrecker','Wadenheben']}
+],workouts:[]};
+let data=load(), current=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='stats')drawChart()}
+function renderAll(){renderDashboard();renderPlans();renderHistory();renderStats();fillPlanSelect()}
+function fillPlanSelect(){let s=document.getElementById('planSelect');if(!s)return;s.innerHTML=data.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')||'<option value="">Noch kein Plan</option>'}
+function renderDashboard(){let sets=data.workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.length,0),0);document.getElementById('dashCount').textContent=data.workouts.length+' Trainings';document.getElementById('statWorkouts').textContent=data.workouts.length;document.getElementById('statSets').textContent=sets;document.getElementById('statLast').textContent=data.workouts.length?new Date(data.workouts.at(-1).date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'–';document.getElementById('statPR').textContent=Object.keys(getPRs()).length;document.getElementById('dashPlans').innerHTML=data.plans.map(p=>`<div class="listitem row between"><div><b>${esc(p.name)}</b><div class="muted small">${p.exercises.length} Übungen</div></div><button class="btn secondary" onclick="usePlan(${p.id})">Starten</button></div>`).join('')||'<div class="empty">Erstelle deinen ersten Trainingsplan.</div>'}
+function addPlan(){let name=document.getElementById('newPlanName').value.trim(),ex=document.getElementById('newPlanExercises').value.split(',').map(x=>x.trim()).filter(Boolean);if(!name||!ex.length){alert('Bitte gib einen Namen und mindestens eine Übung ein.');return}data.plans.push({id:Date.now(),name,exercises:ex});document.getElementById('newPlanName').value='';document.getElementById('newPlanExercises').value='';save()}
+function renderPlans(){document.getElementById('planList').innerHTML=data.plans.map(p=>`<div class="card"><div class="row between"><h3>${esc(p.name)}</h3><button class="btn danger" onclick="deletePlan(${p.id})">Löschen</button></div><div>${p.exercises.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div><button class="btn secondary full" onclick="usePlan(${p.id})">Diesen Plan starten</button></div>`).join('')||'<div class="empty">Noch keine Pläne vorhanden.</div>'}
+function deletePlan(id){if(confirm('Diesen Trainingsplan löschen?')){data.plans=data.plans.filter(p=>p.id!==id);save()}}
+function usePlan(id){show('train');document.getElementById('planSelect').value=id;startWorkout()}
+function startWorkout(){let p=data.plans.find(x=>x.id==document.getElementById('planSelect').value);if(!p){alert('Bitte erst einen Trainingsplan erstellen.');return}current={id:Date.now(),plan:p.name,date:new Date().toISOString(),exercises:p.exercises.map(name=>({name,sets:[{weight:'',reps:''},{weight:'',reps:''},{weight:'',reps:''}]}))};renderActive()}
+function renderActive(){let el=document.getElementById('activeWorkout');if(!current){el.innerHTML='';return}el.innerHTML=`<div class="card"><div class="row between"><div><h2 style="margin:0">${esc(current.plan)}</h2><div class="muted small">Training läuft · ${new Date(current.date).toLocaleDateString('de-DE')}</div></div><button class="btn ghost" onclick="cancelWorkout()">Abbrechen</button></div>${current.exercises.map((e,i)=>`<div class="exercise"><h3>${esc(e.name)}</h3><div class="setrow muted small"><span>Satz</span><span>Gewicht (kg)</span><span>Wdh.</span><span></span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="setnum">${j+1}</span><input type="number" min="0" step=".5" placeholder="kg" value="${esc(s.weight)}" onchange="setVal(${i},${j},'weight',this.value)"><input type="number" min="0" step="1" placeholder="Wdh." value="${esc(s.reps)}" onchange="setVal(${i},${j},'reps',this.value)"><button class="btn ghost" style="padding:8px 4px" onclick="removeSet(${i},${j})">×</button></div>`).join('')}<button class="btn ghost small" onclick="addSet(${i})">＋ Satz hinzufügen</button></div>`).join('')}<button class="btn full" onclick="finishWorkout()">Training speichern</button></div>`}
+function setVal(i,j,k,v){current.exercises[i].sets[j][k]=v}
+function addSet(i){current.exercises[i].sets.push({weight:'',reps:''});renderActive()}
+function removeSet(i,j){if(current.exercises[i].sets.length>1){current.exercises[i].sets.splice(j,1);renderActive()}}
+function cancelWorkout(){if(confirm('Training wirklich verwerfen?')){current=null;renderActive()}}
+function finishWorkout(){let valid=current.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.weight!==''&&s.reps!=='').map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))})).filter(e=>e.sets.length);if(!valid.length){alert('Trage mindestens einen Satz mit Gewicht und Wiederholungen ein.');return}data.workouts.push({...current,exercises:valid});current=null;save();renderActive();show('history');alert('Training gespeichert. Stark gemacht!')}
+function renderHistory(){let el=document.getElementById('historyList');el.innerHTML=[...data.workouts].reverse().map(w=>`<div class="card"><div class="row between"><div><b>${esc(w.plan)}</b><div class="muted small">${new Date(w.date).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</div></div><span class="tag">${w.exercises.reduce((n,e)=>n+e.sets.length,0)} Sätze</span></div>${w.exercises.map(e=>`<div class="listitem"><b>${esc(e.name)}</b><div class="muted small">${e.sets.map(s=>`${s.weight} kg × ${s.reps}`).join(' · ')}</div></div>`).join('')}<button class="btn danger full" onclick="deleteWorkout(${w.id})">Einheit löschen</button></div>`).join('')||'<div class="empty">Noch keine Trainings gespeichert. Starte deine erste Einheit!</div>'}
+function deleteWorkout(id){if(confirm('Trainingseinheit löschen?')){data.workouts=data.workouts.filter(w=>w.id!==id);save()}}
+function getPRs(){let prs={};data.workouts.forEach(w=>w.exercises.forEach(e=>e.sets.forEach(s=>{if(!prs[e.name]||s.weight>prs[e.name].weight)prs[e.name]={weight:s.weight,reps:s.reps,date:w.date}})));return prs}
+function renderStats(){let p=getPRs();document.getElementById('prList').innerHTML=Object.keys(p).length?Object.entries(p).sort((a,b)=>b[1].weight-a[1].weight).map(([n,v])=>`<div class="listitem row between"><div><b>${esc(n)}</b><div class="muted small">${new Date(v.date).toLocaleDateString('de-DE')} · ${v.reps} Wdh.</div></div><strong style="color:var(--accent)">${v.weight} kg</strong></div>`).join(''):'<div class="empty">Deine Bestleistungen erscheinen nach dem ersten Training.</div>'}
+function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let vals=data.workouts.slice(-10).map(w=>w.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,s)=>a+s.weight*s.reps,0),0));if(!vals.length){ctx.fillStyle='#9aa79d';ctx.font='18px sans-serif';ctx.fillText('Noch keine Trainingsdaten',18,110);return}let max=Math.max(...vals,1),pad=32;ctx.strokeStyle='#39443c';ctx.beginPath();ctx.moveTo(pad,15);ctx.lineTo(pad,220);ctx.lineTo(620,220);ctx.stroke();let gap=(588)/(Math.max(vals.length,1));vals.forEach((v,i)=>{let h=v/max*170,x=pad+12+i*gap;ctx.fillStyle='#b6f36b';ctx.fillRect(x,220-h,Math.max(12,gap-10),h);ctx.fillStyle='#9aa79d';ctx.font='11px sans-serif';ctx.fillText(String(Math.round(v)),x,Math.max(12,210-h))})}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ironlog-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.plans)||!Array.isArray(x.workouts))throw Error();if(confirm('Vorhandene Daten durch dieses Backup ersetzen?')){data=x;save();alert('Backup wiederhergestellt.')}}catch(err){alert('Diese Datei ist kein gültiges IronLog-Backup.')}};r.readAsText(f)}
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
