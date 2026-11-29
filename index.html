@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#101311">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="IronLog">
+<meta name="apple-mobile-web-app-title" content="Flexx-Fit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>IronLog – Trainingstagebuch</title>
+<title>Flexx-Fit – Trainingstagebuch</title>
 <style>
 :root{color-scheme:dark;--bg:#0d100e;--panel:#171c19;--panel2:#202722;--line:#2b342e;--text:#f2f6f2;--muted:#9aa79d;--accent:#b6f36b;--accent2:#d8ffa8;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
@@ -48,7 +48,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 </style>
 </head>
 <body>
-<header><div class="brand">IRON<span>LOG</span></div><div class="pill">PRIVATE TRAINING LOG</div></header>
+<header><div class="brand">FLEXX<span>-FIT</span></div><div class="pill">PRIVATE TRAINING LOG</div></header>
 <main>
 <section id="dashboard" class="view active">
 <h1>Dein Training.</h1><p class="sub">Jede Wiederholung zählt.</p>
@@ -126,8 +126,8 @@ function deleteWorkout(id){if(confirm('Trainingseinheit löschen?')){data.workou
 function getPRs(){let prs={};data.workouts.forEach(w=>w.exercises.forEach(e=>e.sets.forEach(s=>{if(!prs[e.name]||s.weight>prs[e.name].weight)prs[e.name]={weight:s.weight,reps:s.reps,date:w.date}})));return prs}
 function renderStats(){let p=getPRs();document.getElementById('prList').innerHTML=Object.keys(p).length?Object.entries(p).sort((a,b)=>b[1].weight-a[1].weight).map(([n,v])=>`<div class="listitem row between"><div><b>${esc(n)}</b><div class="muted small">${new Date(v.date).toLocaleDateString('de-DE')} · ${v.reps} Wdh.</div></div><strong style="color:var(--accent)">${v.weight} kg</strong></div>`).join(''):'<div class="empty">Deine Bestleistungen erscheinen nach dem ersten Training.</div>'}
 function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let vals=data.workouts.slice(-10).map(w=>w.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,s)=>a+s.weight*s.reps,0),0));if(!vals.length){ctx.fillStyle='#9aa79d';ctx.font='18px sans-serif';ctx.fillText('Noch keine Trainingsdaten',18,110);return}let max=Math.max(...vals,1),pad=32;ctx.strokeStyle='#39443c';ctx.beginPath();ctx.moveTo(pad,15);ctx.lineTo(pad,220);ctx.lineTo(620,220);ctx.stroke();let gap=(588)/(Math.max(vals.length,1));vals.forEach((v,i)=>{let h=v/max*170,x=pad+12+i*gap;ctx.fillStyle='#b6f36b';ctx.fillRect(x,220-h,Math.max(12,gap-10),h);ctx.fillStyle='#9aa79d';ctx.font='11px sans-serif';ctx.fillText(String(Math.round(v)),x,Math.max(12,210-h))})}
-function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ironlog-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.plans)||!Array.isArray(x.workouts))throw Error();if(confirm('Vorhandene Daten durch dieses Backup ersetzen?')){data=x;save();alert('Backup wiederhergestellt.')}}catch(err){alert('Diese Datei ist kein gültiges IronLog-Backup.')}};r.readAsText(f)}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flexx-fit-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.plans)||!Array.isArray(x.workouts))throw Error();if(confirm('Vorhandene Daten durch dieses Backup ersetzen?')){data=x;save();alert('Backup wiederhergestellt.')}}catch(err){alert('Diese Datei ist kein gültiges Flexx-Fit-Backup.')}};r.readAsText(f)}
 renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
