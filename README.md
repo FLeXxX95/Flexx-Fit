@@ -1,9 +1,9 @@
-# IronLog 1.0
+# Flexx-Fit 1.0
 
 Private, local-first workout tracker PWA.
 
 ## Publish with GitHub Pages
-1. Create a GitHub account and a **public** repository named `ironlog`.
+1. Create a GitHub account and a **public** repository named `flexx-fit`.
 2. Upload the contents of this folder to the repository root (not the ZIP itself).
 3. Open Settings → Pages.
 4. Under Build and deployment choose Deploy from a branch.
