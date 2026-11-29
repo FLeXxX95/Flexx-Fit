@@ -1,6 +1,6 @@
 {
-  "name": "IronLog – Trainingstagebuch",
-  "short_name": "IronLog",
+  "name": "Flexx-Fit – Trainingstagebuch",
+  "short_name": "Flexx-Fit",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
