@@ -165,7 +165,7 @@ function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flexx-fit-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.plans)||!Array.isArray(x.workouts))throw Error();if(confirm('Vorhandene Daten durch dieses Backup ersetzen?')){data=x;save();alert('Backup wiederhergestellt.')}}catch(err){alert('Diese Datei ist kein gültiges Flexx-Fit-Backup.')}};r.readAsText(f)}
 renderAll();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});}
 </script>
 </body></html>
 
