@@ -1,5 +1,5 @@
 const CACHE_PREFIX='flexx-fit-cache-';
-const CACHE=CACHE_PREFIX+'v22';
+const CACHE=CACHE_PREFIX+'v23';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./flexx-fit-header-banner.jpg'];
 
 self.addEventListener('install',event=>{
